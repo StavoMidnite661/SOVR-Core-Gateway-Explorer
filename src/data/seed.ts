@@ -165,7 +165,7 @@ export function generateUUIDShort(): string {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   let str = '';
   for (let i = 0; i < 12; i++) {
-    str += chars[Math.floor(Math.random() * chars.length)];
+    str += chars[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * chars.length)];
   }
   return str;
 }
@@ -178,7 +178,7 @@ export function generateMerkleRoot(height: number): string {
 // Ledger Transaction generation matching logic
 export function generateRandomTxn(prevHash: string, accounts: LedgerAccount[]): Transaction {
   const rails: Rail[] = ['stripe', 'ach', 'fednow', 'onchain', 'internal', 'svt'];
-  const rail = rails[Math.floor(Math.random() * rails.length)];
+  const rail = rails[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * rails.length)];
   
   let denom: Denomination = 'USD';
   if (rail === 'svt') {
@@ -187,7 +187,7 @@ export function generateRandomTxn(prevHash: string, accounts: LedgerAccount[]): 
     denom = 'USDC';
   }
 
-  const amount = Math.floor(Math.random() * (842000 - 250 + 1)) + 250; // minor units: $2.50 to $8420.00
+  const amount = Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * (842000 - 250 + 1)) + 250; // minor units: $2.50 to $8420.00
   const origins = ["unifiedpay-hub", "rork-sovr-bridge", "basalt-console", "vendor-oracle", "treasury-ops"];
   const memos = [
     "Card capture", "ACH credit", "FedNow instant", "SVT mint",
@@ -196,10 +196,10 @@ export function generateRandomTxn(prevHash: string, accounts: LedgerAccount[]): 
   ];
 
   // Select two different random accounts
-  const debitAcc = accounts[Math.floor(Math.random() * accounts.length)];
-  let creditAcc = accounts[Math.floor(Math.random() * accounts.length)];
+  const debitAcc = accounts[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * accounts.length)];
+  let creditAcc = accounts[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * accounts.length)];
   while (creditAcc.id === debitAcc.id) {
-    creditAcc = accounts[Math.floor(Math.random() * accounts.length)];
+    creditAcc = accounts[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * accounts.length)];
   }
 
   const entries: LedgerEntry[] = [
@@ -224,7 +224,7 @@ export function generateRandomTxn(prevHash: string, accounts: LedgerAccount[]): 
   const txnHash = sha256(canonicalString);
 
   // States: posted (70%), pending (20%), voided (10%)
-  const rand = Math.random();
+  const rand = crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295;
   const state: TxnState = rand < 0.7 ? 'posted' : (rand < 0.9 ? 'pending' : 'voided');
 
   return {
@@ -235,8 +235,8 @@ export function generateRandomTxn(prevHash: string, accounts: LedgerAccount[]): 
     rail,
     denomination: denom,
     amountMinor: amount,
-    memo: memos[Math.floor(Math.random() * memos.length)],
-    originApp: origins[Math.floor(Math.random() * origins.length)],
+    memo: memos[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * memos.length)],
+    originApp: origins[Math.floor(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967295 * origins.length)],
     createdAt: new Date().toISOString(),
     entries
   };

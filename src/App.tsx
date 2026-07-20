@@ -27,6 +27,7 @@ import RegisterIntegrationForm from './components/RegisterIntegrationForm';
 import CommandCenterView from './components/CommandCenterView';
 import SovereignLanding from './components/SovereignLanding';
 import MobileTerminalView from './components/MobileTerminalView';
+import ErrorBoundary from './components/ErrorBoundary';
 import backgroundMap from './assets/images/sovr_background_map_1781167617436.png';
 
 // Sub-modules for tabs
