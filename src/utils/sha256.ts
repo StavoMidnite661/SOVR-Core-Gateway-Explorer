@@ -2,6 +2,13 @@
  * Synchronous SHA-256 implementation in TypeScript
  * Matches standard Cryptographic hash properties
  */
+// HMAC-SHA256 wrapper for signed operations
+export function hmacSha256(key: string, message: string): string {
+  const inner = sha256(key + message);
+  const outer = sha256(key + inner);
+  return outer;
+}
+
 export function sha256(ascii: string): string {
   function rightRotate(value: number, amount: number) {
     return (value >>> amount) | (value << (32 - amount));

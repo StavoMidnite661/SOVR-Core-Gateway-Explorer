@@ -1,5 +1,5 @@
 {
-  "name": "react-example",
+  "name": "sovr-core-gateway-explorer",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
+    "test": "playwright test",
     "lint": "tsc --noEmit",
     "server": "tsx server.ts"
   },

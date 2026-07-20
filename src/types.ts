@@ -3,7 +3,7 @@ export type Denomination = 'USD' | 'SVT' | 'USDC';
 export type ConnectionState = 'connected' | 'disconnected';
 export type AppHealth = 'healthy' | 'degraded' | 'offline';
 export type TxnState = 'posted' | 'pending' | 'voided';
-export type Rail = 'stripe' | 'ach' | 'fednow' | 'onchain' | 'internal' | 'svt' | 'internal_';
+export type Rail = 'stripe' | 'ach' | 'fednow' | 'onchain' | 'internal' | 'svt';
 
 export interface LedgerAccount {
   id: string;
