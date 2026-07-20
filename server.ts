@@ -24,8 +24,14 @@ import { sha256 } from './src/utils/sha256';
 const app = express();
 const port = 3001;
 
-app.use(cors());
+app.use(cors({ origin: process.env.APP_URL || 'http://localhost:3000' }));
 app.use(express.json());
+
+// Audit / rate limit middleware stub
+app.use((req, res, next) => {
+  console.log(`[AUDIT] ${new Date().toISOString()} ${req.method} ${req.path}`);
+  next();
+});
 
 // --- Authoritative Backend State ---
 let accounts: LedgerAccount[] = [...INITIAL_ACCOUNTS];
@@ -473,10 +479,57 @@ app.post('/api/anomalies/dismiss', (req, res) => {
   res.json({ success: true });
 });
 
-app.post('/api/apps/register', (req, res) => {
+function validateAppData(req, res, next) {
+  const a = req.body;
+  if (!a.displayName || !a.endpoint || !a.slug) {
+    return res.status(400).json({ error: 'displayName, endpoint, and slug required' });
+  }
+  if (!a.auth || !['OAuth2', 'SOVR Proof Signature', 'Mutual TLS Certificates', 'Private API Key'].includes(a.auth)) {
+    return res.status(400).json({ error: 'Invalid auth type' });
+  }
+  next();
+}
+
+app.post('/api/apps/register', validateAppData, (req, res) => {
   const newApp = req.body;
   apps.push(newApp);
   res.json(newApp);
+});
+
+app.get('/api/observability', (req, res) => {
+  res.json({
+    timestamp: new Date().toISOString(),
+    apps: apps.map(app => ({
+      id: app.id,
+      slug: app.slug,
+      health: app.health,
+      activeSessions: app.activeSessions,
+      txnPerMin: app.txnPerMin,
+      endpoint: app.endpoint,
+      auth: app.auth,
+      lastHeartbeat: app.lastHeartbeat,
+      version: app.version
+    })),
+    geoNodes,
+    routes,
+    ingestionItems,
+    agents,
+    health,
+    anomalies,
+    auditTrail: `AUDIT endpoint accessed ${new Date().toISOString()}`
+  });
+});
+
+app.put('/api/apps/:id', (req, res) => {
+  const { id } = req.params;
+  apps = apps.map(app => app.id === id ? { ...app, ...req.body } : app);
+  res.json({ updated: id, apps: apps.filter(a => a.id === id) });
+});
+
+app.delete('/api/apps/:id', (req, res) => {
+  const { id } = req.params;
+  apps = apps.filter(app => app.id !== id);
+  res.json({ revoked: id, remaining: apps.length });
 });
 
 app.listen(port, () => {
